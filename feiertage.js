@@ -1393,21 +1393,14 @@ module.exports = function (RED) {
     }
 
     function isChristmasTime() {
-      if (new Date(Feiertage.getAdvent1(Feiertage.formatDateObj, currentYear)).valueOf()
-        <= new Date().valueOf()
-        && new Date(Feiertage.getSilvester(
-          Feiertage.formatDateObj, currentYear,
-        )).valueOf() >= new Date().valueOf()) {
-        node.send({ payload: true });
-      } else if (new Date(Feiertage.getNeujahr(Feiertage.formatDateObj, currentYear)).valueOf()
-        <= new Date().valueOf()
-        && new Date(Feiertage.getHeiligeDreiKoenige(
-          Feiertage.formatDateObj, currentYear,
-        )).valueOf() >= new Date().valueOf()) {
-        node.send({ payload: true });
-      } else {
-        node.send({ payload: false });
-      }
+      const now = new Date();
+      const year = now.getFullYear();
+      // Represent the local calendar day at UTC midnight, as getfeiertage.js does.
+      const today = Date.UTC(year, now.getMonth(), now.getDate());
+      const firstAdventDay = Feiertage.getAdvent1(Feiertage.formatDateObj, year).getTime();
+      const epiphanyDay = Feiertage.getHeiligeDreiKoenige(Feiertage.formatDateObj, year).getTime();
+
+      node.send({ payload: today >= firstAdventDay || today <= epiphanyDay });
     }
 
     function daysUntilNextHoliday() {
